@@ -1,35 +1,67 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Image, StyleSheet } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarShowLabel: false,
         headerShown: false,
         tabBarButton: HapticTab,
+        tabBarStyle: styles.tabBar,
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarIcon: () => (
+            <Image
+              source = {require("@/assets/images/home.png")}
+              style = {styles.ikonica}
+            />
+          ),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="add"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          tabBarIcon: () => (
+            <Image 
+              source={require("@/assets/images/add.png")}
+              style = {styles.ikonica}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="collection"
+        options={{
+          tabBarIcon: () => (
+            <Image 
+              source={require("@/assets/images/collection.png")}
+              style = {styles.ikonica}
+            />
+          ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    backgroundColor: '#6096BA', 
+    height: 70,
+    paddingBottom: 10,
+    paddingTop: 10,
+    borderTopWidth: 0,
+  },
+  ikonica: {
+    width: 28,
+    height: 28,
+    resizeMode: 'contain',
+  },
+});
