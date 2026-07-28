@@ -1,112 +1,167 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { supabase } from "@/lib/supabase";
+import { useState } from "react";
+import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function AddScreen() {
 
-export default function TabTwoScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
+  const [suitcase, setSuitcase] = useState('');
+  const [packingDate, setPackingDate] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const addSuitcase = async () => {
+    if(!suitcase.trim() || !packingDate.trim()){
+      Alert.alert('Nova greškica 🤷🏻‍♂️', 'Unesi sva poljaaaa 🥺');
+      return;
+    }
+
+    const selectedDate = new Date(packingDate);
+    const today = new Date;
+    today.setHours(0,0,0,0); //Ponistavanje sati zbog poredjenja iskljucivo datuma
+
+    if(isNaN(selectedDate.getTime())){
+      Alert.alert('Nova greškica 🤷🏻‍♂️', 'Nije dobar format datuma. 🤦🏻‍♂️ Koristi format yyyy-mm-dd!')
+    }
+
+    if(selectedDate < today){
+      Alert.alert('Nova greškica 🤷🏻‍♂️', 'Ne možeš da se pakuješ u prošlosti... 🤨');
+    }
+
+    { /* Upisivanje u bazu */ }
+    setLoading(true);
+    try {
+      const {data, error} = await supabase
+        .from('suitcases')
+        .insert([
+          {
+            suitcaseName: suitcase.trim(),
+            packingDate: packingDate.trim()
+          }
+        ])
+        .select();
+
+      if(error) throw error;
+
+      Alert.alert('USPEEEEEH', 'Bravoo, dodao si kofer! 🥳');
+
+      setSuitcase('');
+      setPackingDate('');
+
+    }
+    catch (error: any) {
+      Alert.alert('Nova greškica 🤷🏻‍♂️', error.message);
+    }
+    finally {
+      setLoading(false);
+    }
+  }
+
+  return(
+    <View style = {styles.container}>
+      <View style = {styles.headerTitle}>
         <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
+          source = {require('@/assets/images/suitcase-logo.png')}
+          style = {styles.logo} 
         />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+        <Text style={styles.title}>Spakuj novi kofer</Text>
+      </View>
+      <Text style={styles.infoText}>Unesi informacije o koferu.</Text>
+      <View style={styles.formContainer}>
+        {/* Polje za naziv kofera */}
+        <View style={styles.inputSection}>
+          <Text style={styles.label}>Naziv kofera:</Text>
+          <TextInput
+            style={styles.mainInput}
+            placeholder="npr. Koreni - Izmir"
+            value={suitcase}
+            onChangeText={setSuitcase}
+          />
+        </View>
+        {/* Polje za unos stavki */}
+        <View style={styles.inputSection}>
+          <Text style={styles.label}>Datum pakovanja:</Text>
+          <TextInput
+            style={styles.mainInput}
+            placeholder="npr. 2026-9-15"
+            value={packingDate}
+            onChangeText={setPackingDate}
+          />
+        </View>
+        <TouchableOpacity style={styles.addButton} onPress={addSuitcase} disabled={loading}>
+          <Text style={styles.buttonText}>Dodaj</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    backgroundColor: "#E7ECEF",
   },
-  titleContainer: {
+  headerTitle: {
+    paddingTop: 70,
+    paddingLeft: 30,
+    paddingRight: 30,
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logo: {
+    width: 100,
+    height: 100,
+    resizeMode: 'contain',
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: '#42230C',
+  },
+  infoText: {
+    fontSize: 12,
+    color: '#8B8C89',
+    paddingTop: 20,
+    textAlign: 'center',
+  },
+  formContainer: {
+    marginTop: 30,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    gap: 20,
+  },
+  inputSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+  },
+  label: {
+    color: "#274C77",
+    fontSize: 14,
+    width: 150,
+  },
+  mainInput: {
+    flex: 1,
+    height: 40,
+    backgroundColor: "#E7ECEF",
+    borderStyle: 'solid',
+    borderWidth: 2,
+    borderColor: "#274C77",
+    borderRadius: 20,
+    fontSize: 14,
+    paddingHorizontal: 16,
+    
+  },
+  addButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+    paddingHorizontal: 40,
+    paddingVertical: 10,
+    backgroundColor: "#274C77",
+    borderRadius: 20,
+  },
+  buttonText: {
+    color: "#E7ECEF",
+    fontSize: 15,
   },
 });

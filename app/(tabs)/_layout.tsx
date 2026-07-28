@@ -34,6 +34,13 @@ export default function TabLayout() {
               style = {styles.ikonica}
             />
           ),
+          tabBarStyle: {
+            backgroundColor: '#E7ECEF',
+            height: 70,
+            paddingBottom: 10,
+            paddingTop: 10,
+            borderTopWidth: 0,
+          },
         }}
       />
       <Tabs.Screen
